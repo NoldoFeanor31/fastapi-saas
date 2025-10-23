@@ -1,15 +1,18 @@
-# Ignorar bytecode y cachés de Python
+# Python cache / bytecode
 __pycache__/
 *.pyc
 
-# Ignorar entornos virtuales
+# Virtual envs
 .venv/
 venv/
 env/
 
-# Ignorar archivos de configuración locales
+# Pytest cache
+.pytest_cache/
+
+# Local env files
+.env
+
+# Logs / local artifacts
 *.log
 *.sqlite3
-
-# Ignorar caché de pytest
-.pytest_cache/
