@@ -9,7 +9,9 @@ dependencies = [
   "fastapi (>=0.115,<0.116)",
   "uvicorn[standard] (>=0.30,<0.31)",
   "pydantic-settings (>=2.4,<3.0)",
-  "email-validator (>=2.2,<3.0)"
+  "email-validator (>=2.2,<3.0)",
+  "sqlmodel (>=0.0.22,<0.0.23)",
+  "sqlalchemy (>=2.0,<3.0)"
 ]
 
 [build-system]
@@ -30,3 +32,18 @@ anyio_backend = "asyncio"
 
 [tool.poetry]
 packages = [{ include = "app", from = "src" }]
+
+[tool.poetry.scripts]
+dev = "uvicorn:main"
+
+[tool.poetry.plugins."console_scripts"]
+# alias uvicorn apuntando a tu app
+uvicorn = "uvicorn.main:main"
+
+[tool.poetry.extras]
+# vacío, por ahora
+
+[tool.task]
+# comandos cortos (usaremos "poetry run task <nombre>")
+dev  = "uvicorn src.app.main:app --reload --port 8000"
+test = "pytest -q"

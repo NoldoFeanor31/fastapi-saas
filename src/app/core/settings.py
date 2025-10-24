@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     APP_ENV: str = "dev"
     APP_DEBUG: bool = True
     ALLOWED_ORIGINS: str = "http://localhost,http://127.0.0.1"
+    DATABASE_URL: str = "sqlite:///./data/app.db"
+
 
     @property
     def allowed_origins_list(self) -> List[str]:

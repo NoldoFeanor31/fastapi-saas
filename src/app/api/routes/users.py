@@ -1,42 +1,46 @@
 # src/app/api/routes/users.py
-from typing import List, Dict
-from uuid import UUID, uuid4
-from fastapi import APIRouter, HTTPException
+from typing import List
+from uuid import UUID
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
+from sqlmodel import Session, select
+
+from app.core.db import get_session
+from app.models.user import User
 
 router = APIRouter(prefix="/users", tags=["users"])
 
-# ====== Modelos ======
-class UserBase(BaseModel):
+# ===== Esquemas (I/O) =====
+class UserCreate(BaseModel):
     name: str
     email: EmailStr
 
-class UserCreate(UserBase):
-    pass
-
-class UserRead(UserBase):
+class UserRead(BaseModel):
     id: UUID
+    name: str
+    email: EmailStr
 
-# ====== “Base de datos” en memoria (demo) ======
-USERS: Dict[UUID, UserRead] = {}
-
-# ====== Endpoints ======
 @router.post("", response_model=UserRead, status_code=201)
-async def create_user(payload: UserCreate) -> UserRead:
-    # Evitar emails duplicados
-    if any(u.email == payload.email for u in USERS.values()):
+def create_user(payload: UserCreate, session: Session = Depends(get_session)) -> UserRead:
+    # ¿email ya existe?
+    exists = session.exec(select(User).where(User.email == payload.email)).first()
+    if exists:
         raise HTTPException(status_code=409, detail="Email already registered")
-    user = UserRead(id=uuid4(), **payload.model_dump())
-    USERS[user.id] = user
-    return user
+
+    user = User(name=payload.name, email=payload.email)
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return UserRead(id=user.id, name=user.name, email=user.email)
 
 @router.get("", response_model=List[UserRead])
-async def list_users() -> List[UserRead]:
-    return list(USERS.values())
+def list_users(session: Session = Depends(get_session)) -> List[UserRead]:
+    users = session.exec(select(User)).all()
+    return [UserRead(id=u.id, name=u.name, email=u.email) for u in users]
 
 @router.get("/{user_id}", response_model=UserRead)
-async def get_user(user_id: UUID) -> UserRead:
-    user = USERS.get(user_id)
+def get_user(user_id: UUID, session: Session = Depends(get_session)) -> UserRead:
+    user = session.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    return user
+    return UserRead(id=user.id, name=user.name, email=user.email)
