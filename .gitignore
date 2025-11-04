@@ -1,18 +1,17 @@
-# Python cache / bytecode
-__pycache__/
-*.pyc
-
-# Virtual envs
+# venv y caches
 .venv/
-venv/
-env/
-
-# Pytest cache
+__pycache__/
 .pytest_cache/
 
-# Local env files
+# VS Code (opcional)
+.vscode/
+
+# Entornos y llaves
 .env
 
-# Logs / local artifacts
-*.log
-*.sqlite3
+# SQLite local (solo la BD; las migraciones SÍ van)
+data/*.db
+data/*.sqlite3
+
+# Compilados
+*.pyc
