@@ -7,7 +7,11 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
   "fastapi (>=0.115,<0.116)",
-  "uvicorn[standard] (>=0.30,<0.31)"
+  "uvicorn[standard] (>=0.30,<0.31)",
+  "pydantic-settings (>=2.4,<3.0)",
+  "email-validator (>=2.2,<3.0)",
+  "sqlmodel (>=0.0.22,<0.0.23)",
+  "sqlalchemy (>=2.0,<3.0)"
 ]
 
 [build-system]
@@ -17,11 +21,30 @@ build-backend = "poetry.core.masonry.api"
 [dependency-groups]
 dev = [
   "pytest (>=8.3,<9.0)",
-  "httpx (>=0.27,<0.28)"
+  "httpx (>=0.27,<0.28)",
+  "trio (>=0.31.0,<0.32.0)",
+  "alembic (>=1.17.0,<2.0.0)"
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+anyio_backend = "asyncio"
+
 
 [tool.poetry]
 packages = [{ include = "app", from = "src" }]
+
+[tool.poetry.scripts]
+dev = "uvicorn:main"
+
+[tool.poetry.plugins."console_scripts"]
+# alias uvicorn apuntando a tu app
+uvicorn = "uvicorn.main:main"
+
+[tool.poetry.extras]
+# vacío, por ahora
+
+[tool.task]
+# comandos cortos (usaremos "poetry run task <nombre>")
+dev  = "uvicorn src.app.main:app --reload --port 8000"
+test = "pytest -q"
